@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>เมนูของคุณ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="card">
+  <h2>🧾 คิวของคุณ</h2>
+  <p id="queueNumber"></p>
+
+  <input id="customerName" placeholder="ชื่อผู้สั่ง">
+  <input id="menu" placeholder="ชื่อเมนู">
+  <input id="qty" type="number" value="1">
+
+  <button onclick="sendOrder()">ส่งออเดอร์</button>
+
+  <p id="status">⏳ รอร้าน...</p>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

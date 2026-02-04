@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>รับคิว</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 20px;
+    }
+    h1 { color: #22d3ee; }
+    input, button {
+      padding: 8px;
+      margin: 6px 0;
+      border-radius: 8px;
+      border: none;
+    }
+    button {
+      background: #38bdf8;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 16px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🧾 รับคิวร้านอาหาร</h1>
+
+<input id="name" placeholder="ชื่อผู้สั่ง"><br>
+<input id="menu" placeholder="เมนูที่สั่ง"><br>
+<button onclick="sendOrder()">ส่งออร์เดอร์</button>
+
+<div class="status" id="status"></div>
+
+<script>
+const statusDiv = document.getElementById("status");
+
+function getOrders() {
+  return JSON.parse(localStorage.getItem("orders") || "[]");
+}
+
+function saveOrders(data) {
+  localStorage.setItem("orders", JSON.stringify(data));
+}
+
+function formatDate(date) {
+  return date.toISOString().split("T")[0];
+}
+
+let myOrderId = null;
+
+// ส่งออร์เดอร์
+function sendOrder() {
+  const name = document.getElementById("name").value.trim();
+  const menu = document.getElementById("menu").value.trim();
+  if (!name || !menu) return alert("กรอกข้อมูลให้ครบ");
+
+  const orders = getOrders();
+  const today = formatDate(new Date());
+  const todayOrders = orders.filter(o => o.date === today);
+
+  const order = {
+    id: Date.now(),
+    name,
+    menu,
+    queue: todayOrders.length + 1,
+    status: "waiting",
+    date: today,
+    notify: false
+  };
+
+  orders.push(order);
+  saveOrders(orders);
+
+  myOrderId = order.id;
+  statusDiv.textContent = "⏳ กำลังรอร้านทำอาหาร...";
+}
+
+// เช็คสถานะ (แจ้งเตือนครั้งเดียว)
+setInterval(() => {
+  if (!myOrderId) return;
+
+  const orders = getOrders();
+  const myOrder = orders.find(o => o.id === myOrderId);
+
+  if (myOrder && myOrder.status === "done" && myOrder.notify) {
+    alert("✅ อาหารของคุณเสร็จแล้ว!");
+    myOrder.notify = false;
+    saveOrders(orders);
+    statusDiv.textContent = "🍽️ รับอาหารได้เลย";
+  }
+}, 2000);
+</script>
+
+</body>
+</html>
